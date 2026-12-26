@@ -20,13 +20,16 @@ slowapi==0.1.9
 redis==5.2.1
 celery==5.4.0
 
-# Image, Video & PDF Processing
+# Image, Video, Audio & PDF Processing
 pillow==12.3.0
 numpy==2.3.5
 pandas==2.3.3
 scikit-learn==1.8.0
 scipy==1.16.3
 opencv-python-headless==4.11.0.86
+soundfile>=0.13.0
+av>=14.0.0
+soxr>=0.5.0
 reportlab==4.3.1
 
 # Deep Learning & Explainable AI

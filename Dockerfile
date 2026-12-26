@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     libgomp1 \
+    libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
 # Install CPU-only PyTorch first to keep image size small and fast
@@ -33,13 +34,15 @@ COPY scripts/download_models.py /app/scripts/download_models.py
 # Pre-create writable directories for Hugging Face Spaces non-root user (UID 1000)
 RUN mkdir -p /app/storage/uploads/images \
              /app/storage/uploads/videos \
+             /app/storage/uploads/audio \
              /app/storage/frames \
              /app/storage/heatmaps \
+             /app/storage/spectrograms \
              /app/storage/reports \
              /app/ml/weights \
     && chmod -R 777 /app/storage /app/ml/weights
 
-# Download Apache-2.0 ViT models at build time so cold starts are instant
+# Download Apache-2.0 ViT & Wav2Vec2 models at build time so cold starts are instant
 RUN python /app/scripts/download_models.py
 
 EXPOSE 7860

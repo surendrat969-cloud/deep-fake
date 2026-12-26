@@ -1,7 +1,11 @@
 import axios from 'axios';
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+function normalizeApiBaseUrl(raw: string | undefined): string {
+  const base = (raw || 'http://localhost:8000/api/v1').trim().replace(/\/+$/, '');
+  return base.endsWith('/api/v1') ? base : `${base}/api/v1`;
+}
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const ORIGIN_BASE = API_BASE_URL.replace(/\/api\/v1\/?$/, '');
 
