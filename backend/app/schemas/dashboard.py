@@ -30,6 +30,7 @@ class UserDashboardStats(BaseModel):
     total_analyses: int
     image_analyses: int
     video_analyses: int
+    audio_analyses: int = 0
     authentic_predictions: int
     manipulated_predictions: int
     pending_or_untrained: int
@@ -43,5 +44,6 @@ class PublicStatsResponse(BaseModel):
     total_analyses_completed: int
     total_images_uploaded: int
     total_videos_uploaded: int
+    total_audio_uploaded: int = 0
     models_registered: int
     models_trained: int

@@ -295,7 +295,7 @@ def test_user_and_admin_rbac_and_analytics(temp_env) -> None:
 
     models = client.get("/api/v1/admin/models", headers=admin_headers)
     assert models.status_code == 200
-    assert len(models.json()) == 5
+    assert len(models.json()) == 7
 
     logs = client.get("/api/v1/admin/audit-logs", headers=admin_headers)
     assert logs.status_code == 200

@@ -79,6 +79,7 @@ export function HistoryPage() {
             <option value="">All Media</option>
             <option value="image">Images</option>
             <option value="video">Videos</option>
+            <option value="audio">Audio</option>
           </select>
           <select
             value={prediction}

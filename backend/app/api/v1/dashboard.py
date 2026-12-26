@@ -15,6 +15,7 @@ from app.models.entities import (
     ModelInfo,
     Notification,
     Report,
+    UploadedAudio,
     UploadedImage,
     UploadedVideo,
     User,
@@ -44,6 +45,7 @@ def get_public_stats(db: Session = Depends(get_db)) -> PublicStatsResponse:
         ),
         total_images_uploaded=int(db.scalar(select(func.count(UploadedImage.id))) or 0),
         total_videos_uploaded=int(db.scalar(select(func.count(UploadedVideo.id))) or 0),
+        total_audio_uploaded=int(db.scalar(select(func.count(UploadedAudio.id))) or 0),
         models_registered=int(db.scalar(select(func.count(ModelInfo.id))) or 0),
         models_trained=int(
             db.scalar(
@@ -69,7 +71,11 @@ def get_user_stats(
     detections = (
         db.scalars(
             select(DetectionResult)
-            .options(joinedload(DetectionResult.image), joinedload(DetectionResult.video))
+            .options(
+                joinedload(DetectionResult.image),
+                joinedload(DetectionResult.video),
+                joinedload(DetectionResult.audio),
+            )
             .where(DetectionResult.owner_id == current_user.id)
             .order_by(desc(DetectionResult.created_at))
         )
@@ -79,6 +85,7 @@ def get_user_stats(
 
     image_count = sum(1 for d in detections if d.media_type == "image")
     video_count = sum(1 for d in detections if d.media_type == "video")
+    audio_count = sum(1 for d in detections if d.media_type == "audio")
     authentic = sum(1 for d in detections if d.prediction_label == "real")
     manipulated = sum(1 for d in detections if d.prediction_label == "fake")
     other = len(detections) - authentic - manipulated
@@ -111,7 +118,11 @@ def get_user_stats(
             original_filename=(
                 d.image.original_filename
                 if d.image
-                else (d.video.original_filename if d.video else "unknown")
+                else (
+                    d.video.original_filename
+                    if d.video
+                    else (d.audio.original_filename if d.audio else "unknown")
+                )
             ),
             status=d.status,
             prediction_label=d.prediction_label,
@@ -126,6 +137,7 @@ def get_user_stats(
         total_analyses=len(detections),
         image_analyses=image_count,
         video_analyses=video_count,
+        audio_analyses=audio_count,
         authentic_predictions=authentic,
         manipulated_predictions=manipulated,
         pending_or_untrained=other,

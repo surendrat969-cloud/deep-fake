@@ -109,7 +109,7 @@ def generate_pdf_report(db: Session, detection: DetectionResult) -> Report:
         ),
     ]
 
-    media_obj = detection.image or detection.video
+    media_obj = detection.image or detection.video or detection.audio
     media_name = media_obj.original_filename if media_obj else "N/A"
     sha_hash = media_obj.sha256_hash if media_obj else "N/A"
     file_size = f"{media_obj.file_size_bytes / 1024:.1f} KB" if media_obj else "N/A"
@@ -244,6 +244,55 @@ def generate_pdf_report(db: Session, detection: DetectionResult) -> Report:
                     elements.append(RLImage(str(plot_path), width=5.8 * inch, height=2.5 * inch))
                     elements.append(Spacer(1, 4))
             elements.append(Paragraph(f"<i>{exp.caveat_note}</i>", body_style))
+
+    # Audio analysis section (Phase 19)
+    if detection.media_type == "audio" and detection.audio:
+        audio = detection.audio
+        elements.append(Paragraph("Audio Signal & Acoustic Feature Analysis", heading_style))
+        af = audio.audio_features_json or {}
+        a_rows = [
+            ["Audio Metric", "Measured Value"],
+            ["Duration / Channels", f"{audio.duration_seconds or 'N/A'} s / {audio.channels or 'N/A'} ch"],
+            ["Original / Analysis Sample Rate", f"{audio.sample_rate or 'N/A'} Hz / {af.get('analysis_sample_rate', 16000)} Hz"],
+            ["Peak Amplitude / RMS Energy", f"{af.get('peak_amplitude', 'N/A')} / {af.get('rms_energy_mean', 'N/A')}"],
+            ["Dynamic Range / Silence Ratio", f"{af.get('dynamic_range_db', 'N/A')} dB / {float(af.get('silence_ratio', 0)) * 100:.1f}%"],
+            ["Zero-Crossing Rate (mean)", str(af.get("zero_crossing_rate_mean", "N/A"))],
+            ["Spectral Centroid / Rolloff", f"{af.get('spectral_centroid_hz_mean', 'N/A')} Hz / {af.get('spectral_rolloff_hz_mean', 'N/A')} Hz"],
+            ["Spectral Bandwidth / Flatness", f"{af.get('spectral_bandwidth_hz_mean', 'N/A')} Hz / {af.get('spectral_flatness_mean', 'N/A')}"],
+        ]
+        elements.append(_styled_table(a_rows, [2.7 * inch, 4.4 * inch], header_hex="#0f766e"))
+        if audio.waveform_filename:
+            wf_p = settings.storage_path / "spectrograms" / audio.waveform_filename
+            if wf_p.is_file():
+                elements.append(Spacer(1, 6))
+                elements.append(RLImage(str(wf_p), width=6.6 * inch, height=2.0 * inch))
+        if audio.spectrogram_filename:
+            sp_p = settings.storage_path / "spectrograms" / audio.spectrogram_filename
+            if sp_p.is_file():
+                elements.append(Spacer(1, 6))
+                elements.append(RLImage(str(sp_p), width=6.6 * inch, height=2.3 * inch))
+        segs = detection.segment_results_json
+        if isinstance(segs, list) and segs:
+            elements.append(Paragraph("Audio Time-Window Predictions", heading_style))
+            s_rows = [["Window #", "Start (s)", "End (s)", "P(Real)", "P(Fake)", "Flag"]]
+            for s in segs[:20]:
+                s_rows.append(
+                    [
+                        str(s.get("segment_index")),
+                        f"{s.get('start_seconds', 0):.2f}",
+                        f"{s.get('end_seconds', 0):.2f}",
+                        f"{float(s.get('real_probability', 0)) * 100:.1f}%",
+                        f"{float(s.get('fake_probability', 0)) * 100:.1f}%",
+                        "SUSPICIOUS" if s.get("is_suspicious") else "OK",
+                    ]
+                )
+            elements.append(
+                _styled_table(
+                    s_rows,
+                    [0.9 * inch, 1.0 * inch, 1.0 * inch, 1.2 * inch, 1.2 * inch, 1.4 * inch],
+                    header_hex="#312e81",
+                )
+            )
 
     # Video frame summary table
     if detection.media_type == "video" and detection.frames:

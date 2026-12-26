@@ -38,6 +38,10 @@ storage/uploads/images/*
 !storage/uploads/images/.gitkeep
 storage/uploads/videos/*
 !storage/uploads/videos/.gitkeep
+storage/uploads/audio/*
+!storage/uploads/audio/.gitkeep
+storage/spectrograms/*
+!storage/spectrograms/.gitkeep
 storage/frames/*
 !storage/frames/.gitkeep
 storage/heatmaps/*

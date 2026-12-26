@@ -189,11 +189,42 @@ export interface ImageForensicsResponse {
   face_boxes_url: string | null;
 }
 
+export interface AudioFeatures {
+  duration_seconds: number;
+  original_sample_rate: number;
+  analysis_sample_rate: number;
+  channels: number;
+  peak_amplitude: number;
+  rms_energy_mean: number;
+  dynamic_range_db: number;
+  silence_ratio: number;
+  zero_crossing_rate_mean: number;
+  spectral_centroid_hz_mean: number;
+  spectral_rolloff_hz_mean: number;
+  spectral_bandwidth_hz_mean: number;
+  spectral_flatness_mean: number;
+  mfcc_means: number[];
+  mfcc_stds: number[];
+  observations: string[];
+  disclaimer: string;
+}
+
+export interface AudioSegmentResult {
+  segment_index: number;
+  start_seconds: number;
+  end_seconds: number;
+  fake_probability: number;
+  real_probability: number;
+  prediction_label: 'real' | 'fake';
+  is_suspicious: boolean;
+}
+
 export interface DetectionResult {
   id: number;
-  media_type: 'image' | 'video';
+  media_type: 'image' | 'video' | 'audio';
   image_id: number | null;
   video_id: number | null;
+  audio_id?: number | null;
   original_filename: string | null;
   media_url: string | null;
   model_name: string;
@@ -225,6 +256,13 @@ export interface DetectionResult {
   forensic_metrics?: ForensicMetrics | null;
   ela_url?: string | null;
   face_boxes_url?: string | null;
+  audio_features?: AudioFeatures | null;
+  waveform_url?: string | null;
+  spectrogram_url?: string | null;
+  duration_seconds?: number | null;
+  sample_rate?: number | null;
+  channels?: number | null;
+  segment_results?: AudioSegmentResult[] | null;
 }
 
 export interface DetectionListResponse {
@@ -239,6 +277,7 @@ export interface PublicStats {
   total_analyses_completed: number;
   total_images_uploaded: number;
   total_videos_uploaded: number;
+  total_audio_uploaded?: number;
   models_registered: number;
   models_trained: number;
 }
@@ -266,6 +305,7 @@ export interface UserDashboardStats {
   total_analyses: number;
   image_analyses: number;
   video_analyses: number;
+  audio_analyses?: number;
   authentic_predictions: number;
   manipulated_predictions: number;
   pending_or_untrained: number;

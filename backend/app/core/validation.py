@@ -9,6 +9,7 @@ from pathlib import Path
 
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi"}
+ALLOWED_AUDIO_EXTENSIONS = {".wav", ".mp3"}
 
 SAFE_NAME_RE = re.compile(r"[^a-zA-Z0-9._-]+")
 
@@ -68,3 +69,25 @@ def verify_video_signature(data: bytes, filename: str) -> tuple[bool, str]:
         return (ext == ".avi"), "video/x-msvideo"
 
     return False, "File content signature does not match a valid MP4, MOV, or AVI video."
+
+
+def verify_audio_signature(data: bytes, filename: str) -> tuple[bool, str]:
+    """Verify extension and magic bytes match a valid WAV or MP3 audio file."""
+    ext = Path(filename).suffix.lower()
+    if ext not in ALLOWED_AUDIO_EXTENSIONS:
+        return False, "Unsupported audio extension. Allowed: WAV, MP3."
+    if len(data) < 12:
+        return False, "Audio file is empty or corrupted."
+
+    # WAV: RIFF....WAVE
+    if data[:4] == b"RIFF" and data[8:12] == b"WAVE":
+        return (ext == ".wav"), "audio/wav"
+
+    # MP3: ID3v2 tag header OR raw MPEG frame sync (11 set bits: 0xFF followed by 0xE0+)
+    if ext == ".mp3":
+        if data[:3] == b"ID3":
+            return True, "audio/mpeg"
+        if data[0] == 0xFF and (data[1] & 0xE0) == 0xE0:
+            return True, "audio/mpeg"
+
+    return False, "File content signature does not match a valid WAV or MP3 audio file."

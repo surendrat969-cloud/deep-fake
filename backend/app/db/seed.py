@@ -99,6 +99,37 @@ DEFAULT_MODELS = (
         "supports_shap": True,
         "supports_attention": True,
     },
+    {
+        "name": "wav2vec2_asvspoof",
+        "architecture": "Wav2Vec2 Audio Deepfake Detector (Bisher / ASVspoof 2019 LA, Apache-2.0)",
+        "version": "1.0.0",
+        "description": (
+            "Pretrained open-source Wav2Vec 2.0 audio classifier fine-tuned on ASVspoof 2019 LA "
+            "for bonafide vs. spoof speech detection (sliding-window analysis + mel-spectrogram)."
+        ),
+        "weights_dir": "hf_wav2vec2_asvspoof",
+        "dataset_name": "ASVspoof 2019 LA (public pretrained weights, Apache-2.0)",
+        "is_active": False,
+        "supports_gradcam": False,
+        "supports_shap": False,
+        "supports_attention": False,
+    },
+    {
+        "name": "audio_cnn_baseline",
+        "architecture": "Audio Spectrogram CNN (Custom Trainable)",
+        "version": "1.0.0",
+        "description": (
+            "Lightweight 4-block 2D CNN operating on log-mel spectrograms. "
+            "Train on ASVspoof-style datasets via ml/training/train_audio.py."
+        ),
+        "weights_filename": "audio_cnn_baseline.pt",
+        "meta_filename": "audio_cnn_baseline.meta.json",
+        "dataset_name": "ASVspoof 2019 / 2021 (requires licensed dataset)",
+        "is_active": False,
+        "supports_gradcam": False,
+        "supports_shap": False,
+        "supports_attention": False,
+    },
 )
 
 

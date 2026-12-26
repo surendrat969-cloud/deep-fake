@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Cpu, Download, FileText, Info, Loader2, Video } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, AudioWaveform, Cpu, Download, FileText, Info, Loader2, Video } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -380,6 +380,159 @@ export function DetectionResultPage() {
                 elaUrl={det.ela_url}
                 faceBoxesUrl={det.face_boxes_url}
               />
+            )}
+
+            {/* Audio Analysis Results (Phase 19) */}
+            {det.media_type === 'audio' && (
+              <div className="space-y-6">
+                {det.media_url && (
+                  <div className="cyber-card space-y-3 p-6">
+                    <h3 className="flex items-center gap-2 text-lg font-semibold text-white">
+                      <AudioWaveform className="h-5 w-5 text-cyan-400" /> Uploaded Audio Player
+                    </h3>
+                    <audio controls src={buildAuthMediaUrl(det.media_url)} className="w-full" />
+                    <p className="font-mono text-xs text-slate-400">
+                      Duration: {det.duration_seconds ?? 'N/A'}s &bull; Sample Rate:{' '}
+                      {det.sample_rate ?? 'N/A'} Hz &bull; Channels: {det.channels ?? 'N/A'}
+                    </p>
+                  </div>
+                )}
+
+                {(det.waveform_url || det.spectrogram_url) && (
+                  <div className="grid gap-6">
+                    {det.waveform_url && (
+                      <div className="cyber-card space-y-3 p-6">
+                        <h3 className="font-semibold text-white">Waveform Visualization</h3>
+                        <img
+                          src={buildAuthMediaUrl(det.waveform_url)}
+                          alt="Audio waveform"
+                          className="w-full rounded-xl border border-navy-700"
+                        />
+                      </div>
+                    )}
+                    {det.spectrogram_url && (
+                      <div className="cyber-card space-y-3 p-6">
+                        <h3 className="font-semibold text-white">Log-Mel Spectrogram</h3>
+                        <img
+                          src={buildAuthMediaUrl(det.spectrogram_url)}
+                          alt="Log-mel spectrogram"
+                          className="w-full rounded-xl border border-navy-700"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {det.audio_features && (
+                  <div className="cyber-card space-y-5 p-6">
+                    <h3 className="font-semibold text-white">Extracted Acoustic Features</h3>
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+                      {[
+                        { label: 'RMS Energy', val: det.audio_features.rms_energy_mean },
+                        { label: 'Dynamic Range', val: `${det.audio_features.dynamic_range_db} dB` },
+                        { label: 'Silence Ratio', val: `${(det.audio_features.silence_ratio * 100).toFixed(1)}%` },
+                        { label: 'Zero-Crossing Rate', val: det.audio_features.zero_crossing_rate_mean },
+                        { label: 'Spectral Centroid', val: `${det.audio_features.spectral_centroid_hz_mean} Hz` },
+                        { label: 'Spectral Rolloff', val: `${det.audio_features.spectral_rolloff_hz_mean} Hz` },
+                        { label: 'Spectral Bandwidth', val: `${det.audio_features.spectral_bandwidth_hz_mean} Hz` },
+                        { label: 'Spectral Flatness', val: det.audio_features.spectral_flatness_mean },
+                      ].map((item) => (
+                        <div key={item.label} className="rounded-xl border border-navy-700 bg-navy-950 p-3">
+                          <p className="text-slate-500">{item.label}</p>
+                          <p className="mt-1 font-mono text-sm font-semibold text-white">{item.val}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {det.audio_features.mfcc_means.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-medium text-slate-300">MFCC Mean Coefficients (1–13)</p>
+                        <div className="h-52 w-full">
+                          <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                              data={det.audio_features.mfcc_means.map((v, idx) => ({
+                                coeff: `C${idx + 1}`,
+                                value: v,
+                              }))}
+                            >
+                              <CartesianGrid strokeDasharray="3 3" stroke="#1a274d" />
+                              <XAxis dataKey="coeff" stroke="#94a3b8" fontSize={11} />
+                              <YAxis stroke="#94a3b8" fontSize={11} />
+                              <Tooltip
+                                contentStyle={{
+                                  backgroundColor: '#0b1124',
+                                  borderColor: '#1a274d',
+                                  borderRadius: '12px',
+                                }}
+                              />
+                              <Bar dataKey="value" fill="#06b6d4" name="Mean MFCC" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                        </div>
+                      </div>
+                    )}
+
+                    <ul className="space-y-1.5 rounded-xl border border-navy-700 bg-navy-950/70 p-4 text-xs text-slate-300">
+                      {det.audio_features.observations.map((obs, idx) => (
+                        <li key={idx}>• {obs}</li>
+                      ))}
+                    </ul>
+
+                    <div className="flex items-start gap-2 rounded-xl border border-indigo-500/20 bg-navy-950/80 p-3 text-xs text-slate-300">
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-cyan-400" />
+                      <p>{det.audio_features.disclaimer}</p>
+                    </div>
+                  </div>
+                )}
+
+                {det.segment_results && det.segment_results.length > 0 && (
+                  <div className="cyber-card overflow-hidden">
+                    <div className="border-b border-navy-700 px-6 py-4">
+                      <h3 className="font-semibold text-white">Time-Window Prediction Timeline</h3>
+                    </div>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-navy-950/70 text-slate-400">
+                          <tr>
+                            <th className="px-5 py-3">Window</th>
+                            <th className="px-5 py-3">Start – End</th>
+                            <th className="px-5 py-3">P(Real)</th>
+                            <th className="px-5 py-3">P(Fake)</th>
+                            <th className="px-5 py-3">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-navy-800">
+                          {det.segment_results.map((s) => (
+                            <tr key={s.segment_index}>
+                              <td className="px-5 py-2.5 font-mono text-slate-300">#{s.segment_index}</td>
+                              <td className="px-5 py-2.5 font-mono text-slate-200">
+                                {s.start_seconds.toFixed(2)}s – {s.end_seconds.toFixed(2)}s
+                              </td>
+                              <td className="px-5 py-2.5 font-mono text-emerald-300">
+                                {(s.real_probability * 100).toFixed(1)}%
+                              </td>
+                              <td className="px-5 py-2.5 font-mono text-rose-300">
+                                {(s.fake_probability * 100).toFixed(1)}%
+                              </td>
+                              <td className="px-5 py-2.5">
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
+                                    s.is_suspicious
+                                      ? 'bg-rose-500/15 text-rose-300'
+                                      : 'bg-emerald-500/15 text-emerald-300'
+                                  }`}
+                                >
+                                  {s.is_suspicious ? 'SUSPICIOUS' : 'BONAFIDE'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Video Timeline Frames (Phase 7 upgraded) */}

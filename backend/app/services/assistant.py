@@ -163,7 +163,29 @@ def answer_detection_question(det: DetectionResult, question: str) -> dict[str, 
         else:
             lines.append("Image forensic signal metrics are not recorded for this item.")
 
-    elif any(k in q for k in ("video", "frame", "timestamp", "audio", "suspicious")):
+    elif any(k in q for k in ("audio", "voice", "spectrogram", "mfcc", "wav", "mp3", "spoof", "sound")):
+        if det.media_type == "audio" and det.audio:
+            af = det.audio.audio_features_json or {}
+            lines.append(
+                f"This audio analysis used '{det.model_name}' (v{det.model_version}) on a "
+                f"{det.audio.duration_seconds}s clip ({det.audio.sample_rate} Hz). "
+                f"Verdict: '{det.verdict_text}' with P(Real/Bonafide)={_fmt_pct(det.real_probability)} "
+                f"and P(Fake/Spoof)={_fmt_pct(det.fake_probability)}."
+            )
+            if af:
+                lines.append(
+                    f"Extracted acoustic stats: spectral centroid={af.get('spectral_centroid_hz_mean')} Hz, "
+                    f"flatness={af.get('spectral_flatness_mean')}, "
+                    f"silence ratio={(af.get('silence_ratio', 0) * 100):.1f}%."
+                )
+            lines.append(
+                "Note: Wav2Vec2 ASVspoof probabilities reflect similarity to synthetic speech patterns "
+                "and are not independently verified proof of voice cloning."
+            )
+        else:
+            lines.append("This record is not an audio analysis.")
+
+    elif any(k in q for k in ("video", "frame", "timestamp", "suspicious")):
         if det.media_type == "video":
             lines.append(
                 f"This video analysis extracted {det.frames_extracted} sampled frame(s), "

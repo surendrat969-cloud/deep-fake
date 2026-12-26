@@ -4,10 +4,14 @@ import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { AboutPage } from './pages/AboutPage';
+import { AudioDetectionPage } from './pages/AudioDetectionPage';
 import { AdminAnalyticsPage } from './pages/AdminAnalyticsPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminModelsPage } from './pages/AdminModelsPage';
 import { AdminUsersPage } from './pages/AdminUsersPage';
+import { BenchmarksPage } from './pages/BenchmarksPage';
+import { BulkDetectionPage } from './pages/BulkDetectionPage';
+import { CasesPage } from './pages/CasesPage';
 import { ContactPage } from './pages/ContactPage';
 import { DetectionResultPage } from './pages/DetectionResultPage';
 import { ExplainableAIPage } from './pages/ExplainableAIPage';
@@ -17,10 +21,13 @@ import { HistoryPage } from './pages/HistoryPage';
 import { ImageDetectionPage } from './pages/ImageDetectionPage';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { MultimodalPage } from './pages/MultimodalPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ProvenancePage } from './pages/ProvenancePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ReportsPage } from './pages/ReportsPage';
+import { RobustnessPage } from './pages/RobustnessPage';
 import { UserDashboardPage } from './pages/UserDashboardPage';
 import { VideoDetectionPage } from './pages/VideoDetectionPage';
 
@@ -59,6 +66,62 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <VideoDetectionPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/detect/audio"
+                element={
+                  <ProtectedRoute>
+                    <AudioDetectionPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/multimodal"
+                element={
+                  <ProtectedRoute>
+                    <MultimodalPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/provenance"
+                element={
+                  <ProtectedRoute>
+                    <ProvenancePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/benchmarks"
+                element={
+                  <ProtectedRoute>
+                    <BenchmarksPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/robustness"
+                element={
+                  <ProtectedRoute>
+                    <RobustnessPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/cases"
+                element={
+                  <ProtectedRoute>
+                    <CasesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/bulk"
+                element={
+                  <ProtectedRoute>
+                    <BulkDetectionPage />
                   </ProtectedRoute>
                 }
               />

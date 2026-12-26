@@ -24,6 +24,7 @@ from app.models.entities import (
     DetectionResult,
     PasswordResetToken,
     Role,
+    UploadedAudio,
     UploadedImage,
     UploadedVideo,
     User,
@@ -350,6 +351,15 @@ def delete_all_my_data(
         (settings.storage_path / "uploads" / "videos" / vid.storage_filename).unlink(missing_ok=True)
         db.delete(vid)
 
+    auds = db.scalars(select(UploadedAudio).where(UploadedAudio.owner_id == current_user.id)).all()
+    for aud in auds:
+        (settings.storage_path / "uploads" / "audio" / aud.storage_filename).unlink(missing_ok=True)
+        if aud.waveform_filename:
+            (settings.storage_path / "spectrograms" / aud.waveform_filename).unlink(missing_ok=True)
+        if aud.spectrogram_filename:
+            (settings.storage_path / "spectrograms" / aud.spectrogram_filename).unlink(missing_ok=True)
+        db.delete(aud)
+
     db.commit()
     log_audit_event(
         db,
@@ -358,8 +368,16 @@ def delete_all_my_data(
         resource_type="user",
         resource_id=current_user.id,
         request=request,
-        details={"images_deleted": len(imgs), "videos_deleted": len(vids), "detections_deleted": len(dets)},
+        details={
+            "images_deleted": len(imgs),
+            "videos_deleted": len(vids),
+            "audio_deleted": len(auds),
+            "detections_deleted": len(dets),
+        },
     )
     return MessageResponse(
-        message=f"Deleted {len(dets)} detections, {len(imgs)} images, and {len(vids)} videos permanently."
+        message=(
+            f"Deleted {len(dets)} detections, {len(imgs)} images, "
+            f"{len(vids)} videos, and {len(auds)} audio files permanently."
+        )
     )

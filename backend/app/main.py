@@ -29,7 +29,15 @@ logger = logging.getLogger(__name__)
 
 def _ensure_storage_directories() -> None:
     settings = get_settings()
-    for rel in ("uploads/images", "uploads/videos", "frames", "heatmaps", "reports"):
+    for rel in (
+        "uploads/images",
+        "uploads/videos",
+        "uploads/audio",
+        "frames",
+        "heatmaps",
+        "spectrograms",
+        "reports",
+    ):
         (settings.storage_path / rel).mkdir(parents=True, exist_ok=True)
     settings.ml_weights_path.mkdir(parents=True, exist_ok=True)
 
@@ -55,6 +63,16 @@ def _ensure_legacy_columns(engine) -> None:
         if "retention_days" not in user_cols:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE users ADD COLUMN retention_days INTEGER"))
+    if "detection_results" in tables:
+        det_cols = {col["name"] for col in inspector.get_columns("detection_results")}
+        col_type = "JSON" if engine.dialect.name == "sqlite" else "JSONB"
+        with engine.begin() as conn:
+            if "audio_id" not in det_cols:
+                conn.execute(text("ALTER TABLE detection_results ADD COLUMN audio_id INTEGER"))
+            if "segment_results_json" not in det_cols:
+                conn.execute(
+                    text(f"ALTER TABLE detection_results ADD COLUMN segment_results_json {col_type}")
+                )
 
 
 def init_database() -> None:

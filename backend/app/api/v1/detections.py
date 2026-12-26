@@ -13,7 +13,14 @@ from sqlalchemy.orm import Session, joinedload
 from app.api.deps import get_current_user, get_current_user_or_query_token
 from app.core.config import get_settings
 from app.db.session import get_db
-from app.models.entities import DetectionResult, Report, UploadedImage, UploadedVideo, User
+from app.models.entities import (
+    DetectionResult,
+    Report,
+    UploadedAudio,
+    UploadedImage,
+    UploadedVideo,
+    User,
+)
 from app.schemas.auth import MessageResponse
 from app.schemas.detection import DetectionListResponse, DetectionResultResponse, ReportResponse
 from app.services.assistant import answer_detection_question
@@ -34,6 +41,7 @@ def _load_detection(db: Session, detection_id: int) -> DetectionResult | None:
         .options(
             joinedload(DetectionResult.image),
             joinedload(DetectionResult.video),
+            joinedload(DetectionResult.audio),
             joinedload(DetectionResult.gradcam_explanations),
             joinedload(DetectionResult.shap_explanations),
             joinedload(DetectionResult.frames),
@@ -47,7 +55,7 @@ def _load_detection(db: Session, detection_id: int) -> DetectionResult | None:
 def list_detections(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=12, ge=1, le=100),
-    media_type: str | None = Query(default=None, pattern="^(image|video)$"),
+    media_type: str | None = Query(default=None, pattern="^(image|video|audio)$"),
     prediction_label: str | None = Query(default=None, pattern="^(real|fake)$"),
     status_filter: str | None = Query(default=None, alias="status"),
     search: str | None = Query(default=None, max_length=120),
@@ -83,9 +91,11 @@ def list_detections(
         pattern = f"%{search.strip()}%"
         img_ids = select(UploadedImage.id).where(UploadedImage.original_filename.ilike(pattern))
         vid_ids = select(UploadedVideo.id).where(UploadedVideo.original_filename.ilike(pattern))
+        aud_ids = select(UploadedAudio.id).where(UploadedAudio.original_filename.ilike(pattern))
         query = query.where(
             DetectionResult.image_id.in_(img_ids)
             | DetectionResult.video_id.in_(vid_ids)
+            | DetectionResult.audio_id.in_(aud_ids)
             | DetectionResult.model_name.ilike(pattern)
         )
 
@@ -95,6 +105,7 @@ def list_detections(
             query.options(
                 joinedload(DetectionResult.image),
                 joinedload(DetectionResult.video),
+                joinedload(DetectionResult.audio),
                 joinedload(DetectionResult.gradcam_explanations),
                 joinedload(DetectionResult.shap_explanations),
                 joinedload(DetectionResult.frames),
@@ -241,6 +252,7 @@ def delete_detection(
 
     image_id = det.image_id
     video_id = det.video_id
+    audio_id = det.audio_id
     db.delete(det)
     db.commit()
 
@@ -277,6 +289,27 @@ def delete_detection(
                     missing_ok=True
                 )
                 db.delete(vid)
+                db.commit()
+
+    if audio_id:
+        remaining_aud = db.scalar(
+            select(func.count(DetectionResult.id)).where(DetectionResult.audio_id == audio_id)
+        ) or 0
+        if remaining_aud == 0:
+            aud = db.get(UploadedAudio, audio_id)
+            if aud:
+                (settings.storage_path / "uploads" / "audio" / aud.storage_filename).unlink(
+                    missing_ok=True
+                )
+                if aud.waveform_filename:
+                    (settings.storage_path / "spectrograms" / aud.waveform_filename).unlink(
+                        missing_ok=True
+                    )
+                if aud.spectrogram_filename:
+                    (settings.storage_path / "spectrograms" / aud.spectrogram_filename).unlink(
+                        missing_ok=True
+                    )
+                db.delete(aud)
                 db.commit()
 
     log_audit_event(

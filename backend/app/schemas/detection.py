@@ -51,6 +51,27 @@ class VideoUploadResponse(BaseModel):
     created_at: datetime
 
 
+class AudioUploadResponse(BaseModel):
+    id: int
+    original_filename: str
+    mime_type: str
+    file_size_bytes: int
+    sha256_hash: str
+    duration_seconds: float | None = None
+    sample_rate: int | None = None
+    channels: int | None = None
+    waveform_url: str | None = None
+    spectrogram_url: str | None = None
+    audio_features: dict[str, Any] | None = None
+    created_at: datetime
+
+
+class AnalyzeAudioRequest(BaseModel):
+    model_name: str | None = Field(default=None, max_length=80)
+    window_seconds: float = Field(default=4.0, ge=1.0, le=15.0)
+    max_windows: int = Field(default=8, ge=1, le=20)
+
+
 class AnalyzeImageRequest(BaseModel):
     model_name: str | None = Field(default=None, max_length=80)
     generate_gradcam: bool = True
@@ -110,6 +131,7 @@ class DetectionResultResponse(BaseModel):
     media_type: str
     image_id: int | None = None
     video_id: int | None = None
+    audio_id: int | None = None
     original_filename: str | None = None
     media_url: str | None = None
     model_name: str
@@ -141,6 +163,13 @@ class DetectionResultResponse(BaseModel):
     forensic_metrics: dict[str, Any] | None = None
     ela_url: str | None = None
     face_boxes_url: str | None = None
+    audio_features: dict[str, Any] | None = None
+    waveform_url: str | None = None
+    spectrogram_url: str | None = None
+    duration_seconds: float | None = None
+    sample_rate: int | None = None
+    channels: int | None = None
+    segment_results: list[dict[str, Any]] | None = None
 
 
 class DetectionListResponse(BaseModel):

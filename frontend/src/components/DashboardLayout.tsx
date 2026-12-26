@@ -1,12 +1,17 @@
 import { Link, NavLink } from 'react-router-dom';
 import {
   Activity,
+  AudioWaveform,
   BarChart3,
+  Briefcase,
   Cpu,
   Eye,
+  FileCheck2,
+  Files,
   FileText,
   History,
   Image as ImageIcon,
+  Layers,
   LayoutDashboard,
   Shield,
   User,
@@ -38,10 +43,25 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               <NavLink to="/dashboard" className={itemClass}><LayoutDashboard className="h-4 w-4" /> Dashboard</NavLink>
               <NavLink to="/detect/image" className={itemClass}><ImageIcon className="h-4 w-4" /> Image Detection</NavLink>
               <NavLink to="/detect/video" className={itemClass}><Video className="h-4 w-4" /> Video Detection</NavLink>
+              <NavLink to="/detect/audio" className={itemClass}><AudioWaveform className="h-4 w-4" /> Audio Detection</NavLink>
               <NavLink to="/explainable-ai" className={itemClass}><Eye className="h-4 w-4" /> Explainable AI</NavLink>
               <NavLink to="/history" className={itemClass}><History className="h-4 w-4" /> History</NavLink>
               <NavLink to="/reports" className={itemClass}><FileText className="h-4 w-4" /> Reports</NavLink>
               <NavLink to="/profile" className={itemClass}><User className="h-4 w-4" /> Profile</NavLink>
+            </nav>
+          </div>
+
+          <div className="border-t border-navy-700 pt-4">
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
+              Forensics Suite
+            </p>
+            <nav className="space-y-1">
+              <NavLink to="/multimodal" className={itemClass}><Layers className="h-4 w-4" /> Multimodal</NavLink>
+              <NavLink to="/provenance" className={itemClass}><FileCheck2 className="h-4 w-4" /> Provenance (C2PA)</NavLink>
+              <NavLink to="/benchmarks" className={itemClass}><BarChart3 className="h-4 w-4" /> Benchmarks</NavLink>
+              <NavLink to="/robustness" className={itemClass}><Activity className="h-4 w-4" /> Robustness</NavLink>
+              <NavLink to="/cases" className={itemClass}><Briefcase className="h-4 w-4" /> Forensic Cases</NavLink>
+              <NavLink to="/bulk" className={itemClass}><Files className="h-4 w-4" /> Bulk Detection</NavLink>
             </nav>
           </div>
 

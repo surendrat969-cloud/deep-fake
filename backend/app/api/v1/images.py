@@ -230,7 +230,11 @@ def compare_models_on_image(
     if not image_path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Stored image missing.")
 
-    models = db.scalars(select(ModelInfo).order_by(ModelInfo.is_active.desc(), ModelInfo.name)).all()
+    models = [
+        m
+        for m in db.scalars(select(ModelInfo).order_by(ModelInfo.is_active.desc(), ModelInfo.name)).all()
+        if m.name not in {"wav2vec2_asvspoof", "audio_cnn_baseline"}
+    ]
     results: list[dict] = []
     for m in models:
         try:

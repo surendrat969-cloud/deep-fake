@@ -58,6 +58,12 @@ def serialize_detection(det: DetectionResult) -> DetectionResultResponse:
     forensic_metrics = None
     ela_url = None
     face_boxes_url = None
+    audio_features = None
+    waveform_url = None
+    spectrogram_url = None
+    duration_seconds = None
+    sample_rate = None
+    channels = None
 
     if det.media_type == "image" and det.image:
         original_filename = det.image.original_filename
@@ -75,6 +81,18 @@ def serialize_detection(det: DetectionResult) -> DetectionResultResponse:
     elif det.media_type == "video" and det.video:
         original_filename = det.video.original_filename
         media_url = f"/api/v1/videos/{det.video.id}/file"
+        duration_seconds = det.video.duration_seconds
+    elif det.media_type == "audio" and det.audio:
+        original_filename = det.audio.original_filename
+        media_url = f"/api/v1/audio/{det.audio.id}/file"
+        audio_features = det.audio.audio_features_json
+        duration_seconds = det.audio.duration_seconds
+        sample_rate = det.audio.sample_rate
+        channels = det.audio.channels
+        if det.audio.waveform_filename:
+            waveform_url = f"/api/v1/audio/visuals/file/{det.audio.waveform_filename}"
+        if det.audio.spectrogram_filename:
+            spectrogram_url = f"/api/v1/audio/visuals/file/{det.audio.spectrogram_filename}"
 
     gradcam_list = [
         GradCamExplanationResponse(
@@ -143,6 +161,7 @@ def serialize_detection(det: DetectionResult) -> DetectionResultResponse:
         media_type=det.media_type,
         image_id=det.image_id,
         video_id=det.video_id,
+        audio_id=det.audio_id,
         original_filename=original_filename,
         media_url=media_url,
         model_name=det.model_name,
@@ -174,4 +193,13 @@ def serialize_detection(det: DetectionResult) -> DetectionResultResponse:
         forensic_metrics=forensic_metrics,
         ela_url=ela_url,
         face_boxes_url=face_boxes_url,
+        audio_features=audio_features,
+        waveform_url=waveform_url,
+        spectrogram_url=spectrogram_url,
+        duration_seconds=duration_seconds,
+        sample_rate=sample_rate,
+        channels=channels,
+        segment_results=(
+            det.segment_results_json if isinstance(det.segment_results_json, list) else None
+        ),
     )

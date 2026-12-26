@@ -37,6 +37,7 @@ export function Navbar() {
           <NavLink to="/features" className={linkClass}>Features</NavLink>
           <NavLink to="/detect/image" className={linkClass}>Image</NavLink>
           <NavLink to="/detect/video" className={linkClass}>Video</NavLink>
+          <NavLink to="/detect/audio" className={linkClass}>Audio</NavLink>
           <NavLink to="/explainable-ai" className={linkClass}>Explainable AI</NavLink>
           <NavLink to="/about" className={linkClass}>About</NavLink>
           <NavLink to="/contact" className={linkClass}>Contact</NavLink>
@@ -105,6 +106,7 @@ export function Navbar() {
             <NavLink to="/features" className={linkClass} onClick={() => setOpen(false)}>Features</NavLink>
             <NavLink to="/detect/image" className={linkClass} onClick={() => setOpen(false)}>Image Detection</NavLink>
             <NavLink to="/detect/video" className={linkClass} onClick={() => setOpen(false)}>Video Detection</NavLink>
+            <NavLink to="/detect/audio" className={linkClass} onClick={() => setOpen(false)}>Audio Detection</NavLink>
             <NavLink to="/explainable-ai" className={linkClass} onClick={() => setOpen(false)}>Explainable AI</NavLink>
             <NavLink to="/about" className={linkClass} onClick={() => setOpen(false)}>About</NavLink>
             <NavLink to="/contact" className={linkClass} onClick={() => setOpen(false)}>Contact</NavLink>

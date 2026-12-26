@@ -102,6 +102,10 @@ class Settings(BaseModel):
     )
     max_image_size_mb: int = Field(default_factory=lambda: int(os.getenv("MAX_IMAGE_SIZE_MB", "15")))
     max_video_size_mb: int = Field(default_factory=lambda: int(os.getenv("MAX_VIDEO_SIZE_MB", "100")))
+    max_audio_size_mb: int = Field(default_factory=lambda: int(os.getenv("MAX_AUDIO_SIZE_MB", "25")))
+    max_audio_duration_seconds: float = Field(
+        default_factory=lambda: float(os.getenv("MAX_AUDIO_DURATION_SECONDS", "300"))
+    )
 
     # ML Configuration
     ml_weights_dir: str = Field(
@@ -112,6 +116,9 @@ class Settings(BaseModel):
     )
     active_video_frame_model: str = Field(
         default_factory=lambda: os.getenv("ACTIVE_VIDEO_FRAME_MODEL", "vit_deepfake_dima806")
+    )
+    active_audio_model: str = Field(
+        default_factory=lambda: os.getenv("ACTIVE_AUDIO_MODEL", "wav2vec2_asvspoof")
     )
     allow_gpu: bool = Field(default_factory=lambda: _parse_bool(os.getenv("ALLOW_GPU"), default=True))
 
