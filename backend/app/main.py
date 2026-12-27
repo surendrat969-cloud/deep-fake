@@ -126,6 +126,7 @@ def create_app() -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
+        allow_origin_regex=r"^https://(deep-fa|deep-fake)[a-z0-9-]*\.vercel\.app$|^https://[a-z0-9-]+-surendrat969[a-z0-9-]*\.vercel\.app$",
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
