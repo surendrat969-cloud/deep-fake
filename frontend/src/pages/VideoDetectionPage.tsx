@@ -22,9 +22,14 @@ export function VideoDetectionPage() {
     apiClient
       .get<ModelInfo[]>('/dashboard/models')
       .then((res) => {
-        setModels(res.data);
-        const active = res.data.find((m) => m.is_active);
-        if (active) setSelectedModel(active.name);
+        const videoModels = res.data
+          .filter((m) => !m.name.includes('wav2vec') && !m.name.includes('audio'))
+          .sort((a, b) => Number(b.training_status === 'trained') - Number(a.training_status === 'trained'));
+        setModels(videoModels);
+        const preferred =
+          videoModels.find((m) => m.is_active && m.training_status === 'trained') ||
+          videoModels.find((m) => m.training_status === 'trained');
+        if (preferred) setSelectedModel(preferred.name);
       })
       .catch(() => setModels([]));
   }, []);
@@ -210,11 +215,15 @@ export function VideoDetectionPage() {
                 className="w-full rounded-xl border border-navy-700 bg-navy-950 px-3 py-2.5 text-sm text-white outline-none focus:border-violet-500"
               >
                 {models.map((m) => (
-                  <option key={m.name} value={m.name}>
-                    {m.architecture} ({m.training_status})
+                  <option
+                    key={m.name}
+                    value={m.name}
+                    disabled={m.training_status !== 'trained'}
+                  >
+                    {m.architecture} {m.training_status === 'trained' ? '(Ready)' : '(Not Trained — Phase 2)'}
                   </option>
                 ))}
-                {!models.length && <option value="efficientnet_b0">EfficientNet-B0</option>}
+                {!models.length && <option value="vit_deepfake_dima806">ViT Deepfake vs Real (Ready)</option>}
               </select>
             </div>
 

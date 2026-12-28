@@ -24,17 +24,24 @@ export function ImageDetectionPage() {
     apiClient
       .get<ModelInfo[]>('/dashboard/models')
       .then((res) => {
-        setModels(res.data);
-        const active = res.data.find((m) => m.is_active);
-        if (active) setSelectedModel(active.name);
+        const imageModels = res.data
+          .filter((m) => !m.name.includes('wav2vec') && !m.name.includes('audio'))
+          .sort((a, b) => Number(b.training_status === 'trained') - Number(a.training_status === 'trained'));
+        setModels(imageModels);
+        const preferred =
+          imageModels.find((m) => m.is_active && m.training_status === 'trained') ||
+          imageModels.find((m) => m.training_status === 'trained');
+        if (preferred) setSelectedModel(preferred.name);
       })
       .catch(() => setModels([]));
   }, []);
 
   const pickFile = (f: File) => {
     setError(null);
-    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowed.includes(f.type)) {
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const ext = f.name.split('.').pop()?.toLowerCase() || '';
+    const validExt = ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+    if (!allowed.includes(f.type) && !validExt) {
       setError('Invalid format. Allowed types: JPG, JPEG, PNG, WEBP.');
       return;
     }
@@ -201,11 +208,15 @@ export function ImageDetectionPage() {
                 className="w-full rounded-xl border border-navy-700 bg-navy-950 px-3 py-2.5 text-sm text-white outline-none focus:border-indigo-500"
               >
                 {models.map((m) => (
-                  <option key={m.name} value={m.name}>
-                    {m.architecture} ({m.training_status})
+                  <option
+                    key={m.name}
+                    value={m.name}
+                    disabled={m.training_status !== 'trained'}
+                  >
+                    {m.architecture} {m.training_status === 'trained' ? '(Ready)' : '(Not Trained — Phase 2)'}
                   </option>
                 ))}
-                {!models.length && <option value="efficientnet_b0">EfficientNet-B0</option>}
+                {!models.length && <option value="vit_deepfake_dima806">ViT Deepfake vs Real (Ready)</option>}
               </select>
               {activeModelObj && (
                 <p

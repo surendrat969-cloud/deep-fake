@@ -199,8 +199,12 @@ export function AudioDetectionPage() {
                 className="w-full rounded-xl border border-navy-700 bg-navy-950 px-3 py-2.5 text-sm text-white outline-none focus:border-cyan-500"
               >
                 {models.map((m) => (
-                  <option key={m.name} value={m.name}>
-                    {m.architecture} ({m.training_status})
+                  <option
+                    key={m.name}
+                    value={m.name}
+                    disabled={m.training_status !== 'trained'}
+                  >
+                    {m.architecture} {m.training_status === 'trained' ? '(Ready)' : '(Not Trained — Phase 2)'}
                   </option>
                 ))}
                 {models.length === 0 && (
